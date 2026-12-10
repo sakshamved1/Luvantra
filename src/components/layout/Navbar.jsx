@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-
 import { ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import { fetchCategories } from '../../features/products/productsSlice';
 import { useDebounce } from '../../hooks/useDebounce';
+import MobileMenu from './MobileMenu';
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -110,9 +111,7 @@ export default function Navbar() {
                         type="button"
                         onClick={() => handleCategorySelect(cat.slug)}
                         className={`block w-full px-3 py-1.5 text-left text-sm hover:bg-surface-muted ${
-                          activeCategory === cat.slug
-                            ? 'font-medium text-primary'
-                            : 'text-ink'
+                          activeCategory === cat.slug ? 'font-medium text-primary' : 'text-ink'
                         }`}
                       >
                         {cat.name}
@@ -147,11 +146,7 @@ export default function Navbar() {
             <User className="h-4 w-4" />
             Login
           </NavLink>
-          <NavLink
-            to="/cart"
-            aria-label="Shopping cart"
-            className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-primary"
-          >
+          <NavLink to="/cart" aria-label="Shopping cart" className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-primary">
             <ShoppingCart className="h-4 w-4" />
             <span>({cartCount})</span>
           </NavLink>
@@ -169,62 +164,15 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-surface-border bg-white px-4 py-4 shadow-sm lg:hidden">
-          <div className="mb-4 relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search products..."
-              aria-label="Mobile search"
-              className="w-full rounded-md border border-surface-border bg-surface-muted py-2 pl-9 pr-3 text-sm text-ink focus:border-primary focus:bg-white focus:outline-none"
-            />
-          </div>
-          <div className="flex max-h-56 flex-col gap-2.5 overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => handleCategorySelect('all')}
-              className={`text-left text-sm ${
-                activeCategory === 'all'
-                  ? 'font-medium text-ink underline underline-offset-4'
-                  : 'text-ink-muted'
-              }`}
-            >
-              All
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                onClick={() => handleCategorySelect(cat.slug)}
-                className={`text-left text-sm ${
-                  activeCategory === cat.slug
-                    ? 'font-medium text-ink underline underline-offset-4'
-                    : 'text-ink-muted'
-                }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4 flex flex-col items-center gap-3 border-t border-surface-border pt-4 text-sm">
-            <Link to="/orders" onClick={() => setMenuOpen(false)} className="text-ink hover:underline">
-              My Orders
-            </Link>
-            <Link to="/login" onClick={() => setMenuOpen(false)} className="text-ink hover:underline">
-              Login
-            </Link>
-            <Link
-              to="/cart"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center gap-1.5 font-medium text-ink"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              <span>({cartCount})</span>
-            </Link>
-          </div>
-        </div>
+        <MobileMenu
+          searchInput={searchInput}
+          onSearchChange={setSearchInput}
+          categories={categories}
+          activeCategory={activeCategory}
+          onSelectCategory={handleCategorySelect}
+          cartCount={cartCount}
+          onClose={() => setMenuOpen(false)}
+        />
       )}
     </header>
   );
