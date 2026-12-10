@@ -1,20 +1,27 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Heart, Minus, Plus } from 'lucide-react';
 import ProductGallery from '../components/product/ProductGallery';
 import ProductReviews from '../components/product/ProductReviews';
+import RecentlyViewed from '../components/product/RecentlyViewed';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import ErrorState from '../components/ui/ErrorState';
 import RatingStars from '../components/ui/RatingStars';
 import Skeleton from '../components/ui/Skeleton';
+import { addToCart } from '../features/cart/cartSlice';
 import {
   clearSelectedProduct,
   fetchProductById,
 } from '../features/products/productsSlice';
-import { addToCart } from '../features/cart/cartSlice';
+import { addToast } from '../features/toast/toastSlice';
+import {
+  selectIsWishlisted,
+  toggleWishlist,
+} from '../features/wishlist/wishlistSlice';
 import { formatCurrency } from '../utils/formatCurrency';
+import { recordRecentlyViewed } from '../utils/recentlyViewedStorage';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
@@ -22,6 +29,7 @@ export default function ProductDetailPage() {
   const { selectedProduct: product, detailLoading, detailError } = useSelector(
     (state) => state.products
   );
+  const isWishlisted = useSelector(selectIsWishlisted(Number(id)));
   const [qtyState, setQtyState] = useState({ id, value: 1 });
   const [addedFeedback, setAddedFeedback] = useState(false);
   const quantity = qtyState.id === id ? qtyState.value : 1;
@@ -41,9 +49,17 @@ export default function ProductDetailPage() {
     };
   }, [dispatch, id]);
 
+  useEffect(() => {
+    // Track product view for the Recently Viewed section once details load
+    if (product?.id) {
+      recordRecentlyViewed(product);
+    }
+  }, [product]);
+
   const handleAddToCart = () => {
     if (!product) return;
     dispatch(addToCart({ product, quantity }));
+    dispatch(addToast({ message: `Added ${quantity}x "${product.title}" to cart`, type: 'success' }));
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
   };
@@ -179,11 +195,32 @@ export default function ProductDetailPage() {
             <Button fullWidth disabled={!inStock} onClick={handleAddToCart} className="gap-2">
               {addedFeedback ? <><Check className="h-4 w-4" /> Added!</> : 'Add to Cart'}
             </Button>
+            <Button
+              variant="outline"
+              aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              aria-pressed={isWishlisted}
+              onClick={() => {
+                dispatch(toggleWishlist(product));
+                dispatch(
+                  addToast({
+                    message: isWishlisted ? 'Removed from wishlist' : 'Added to wishlist',
+                    type: 'info',
+                  })
+                );
+              }}
+            >
+              <Heart
+                className={`h-4 w-4 ${
+                  isWishlisted ? 'fill-red-500 text-red-500' : 'text-ink-muted'
+                }`}
+              />
+            </Button>
           </div>
         </div>
       </div>
 
-      <ProductReviews reviews={product.reviews} />
+      <ProductReviews key={product.id} productId={product.id} reviews={product.reviews} />
+      <RecentlyViewed excludeId={product.id} />
     </section>
   );
 }

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, LogOut, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { ChevronDown, Heart, LogOut, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import { logoutUser } from '../../features/auth/authSlice';
 import { selectCartItemCount } from '../../features/cart/cartSlice';
 import { setSearchQuery } from '../../features/filters/filtersSlice';
 import { fetchCategories } from '../../features/products/productsSlice';
+import { addToast } from '../../features/toast/toastSlice';
+import { selectWishlistItems } from '../../features/wishlist/wishlistSlice';
 import { useDebounce } from '../../hooks/useDebounce';
 import MobileMenu from './MobileMenu';
 
@@ -23,7 +25,13 @@ export default function Navbar() {
   const { categories, categoriesLoading } = useSelector((state) => state.products);
   const { user } = useSelector((state) => state.auth);
   const cartCount = useSelector(selectCartItemCount);
+  const wishlistCount = useSelector(selectWishlistItems).length;
   const activeCategory = searchParams.get('category') || 'all';
+
+  const handleLogout = async () => {
+    await dispatch(logoutUser());
+    dispatch(addToast({ message: 'Logged out successfully', type: 'info' }));
+  };
 
   useEffect(() => {
     if (categories.length === 0 && !categoriesLoading) {
@@ -137,6 +145,14 @@ export default function Navbar() {
           <NavLink to="/orders" className="text-sm text-ink-muted hover:text-ink">
             My Orders
           </NavLink>
+          <NavLink
+            to="/wishlist"
+            aria-label="Wishlist"
+            className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink"
+          >
+            <Heart className="h-4 w-4" />
+            <span>({wishlistCount})</span>
+          </NavLink>
           {user ? (
             <div className="flex items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
@@ -153,7 +169,7 @@ export default function Navbar() {
               </span>
               <button
                 type="button"
-                onClick={() => dispatch(logoutUser())}
+                onClick={handleLogout}
                 aria-label="Logout"
                 title="Logout"
                 className="rounded-md border border-surface-border p-1.5 text-ink-muted hover:bg-surface-muted hover:text-red-600"
@@ -199,8 +215,9 @@ export default function Navbar() {
           activeCategory={activeCategory}
           onSelectCategory={handleCategorySelect}
           cartCount={cartCount}
+          wishlistCount={wishlistCount}
           user={user}
-          onLogout={() => dispatch(logoutUser())}
+          onLogout={handleLogout}
           onClose={() => setMenuOpen(false)}
         />
       )}

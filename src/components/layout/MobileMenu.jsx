@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LogOut, Search, ShoppingCart } from 'lucide-react';
+import { Heart, LogOut, Search, ShoppingCart } from 'lucide-react';
 
 export default function MobileMenu({
   searchInput,
@@ -8,6 +8,7 @@ export default function MobileMenu({
   activeCategory,
   onSelectCategory,
   cartCount,
+  wishlistCount,
   user,
   onLogout,
   onClose,
@@ -62,6 +63,14 @@ export default function MobileMenu({
         )}
         <Link to="/orders" onClick={onClose} className="text-ink hover:underline">
           My Orders
+        </Link>
+        <Link
+          to="/wishlist"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 text-ink hover:underline"
+        >
+          <Heart className="h-4 w-4" />
+          <span>Wishlist ({wishlistCount})</span>
         </Link>
         <Link
           to="/cart"

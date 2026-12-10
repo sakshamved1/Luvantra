@@ -8,6 +8,7 @@ import {
   loginWithGoogle,
   signupUser,
 } from '../features/auth/authSlice';
+import { addToast } from '../features/toast/toastSlice';
 
 export default function SignupPage() {
   const dispatch = useDispatch();
@@ -24,9 +25,10 @@ export default function SignupPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
+      dispatch(addToast({ message: 'Account created successfully!', type: 'success' }));
       navigate(redirectTo, { replace: true });
     }
-  }, [isAuthenticated, navigate, redirectTo]);
+  }, [dispatch, isAuthenticated, navigate, redirectTo]);
 
   useEffect(() => () => dispatch(clearAuthError()), [dispatch]);
 

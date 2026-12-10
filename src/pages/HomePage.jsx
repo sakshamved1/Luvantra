@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import ProductCard from '../components/product/ProductCard';
 import ProductFiltersBar from '../components/product/ProductFiltersBar';
+import RecentlyViewed from '../components/product/RecentlyViewed';
 import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import ErrorState from '../components/ui/ErrorState';
@@ -98,6 +99,8 @@ export default function HomePage() {
           </div>
         </>
       )}
+
+      <RecentlyViewed />
     </section>
   );
 }

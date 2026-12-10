@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import { onAuthStateChanged } from 'firebase/auth';
+import ErrorBoundary from './components/ui/ErrorBoundary';
 import { setAuthUser } from './features/auth/authSlice';
 import { auth, isFirebaseConfigured } from './services/firebase';
 import AppRoutes from './routes/AppRoutes';
@@ -34,5 +35,9 @@ export default function App() {
     return () => unsubscribe();
   }, [dispatch]);
 
-  return <AppRoutes />;
+  return (
+    <ErrorBoundary>
+      <AppRoutes />
+    </ErrorBoundary>
+  );
 }

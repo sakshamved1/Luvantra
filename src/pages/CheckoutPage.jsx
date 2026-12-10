@@ -10,6 +10,7 @@ import {
   selectCartSubtotal,
   selectCartTotalDiscount,
 } from '../features/cart/cartSlice';
+import { addToast } from '../features/toast/toastSlice';
 import { formatCurrency } from '../utils/formatCurrency';
 import { saveOrder } from '../utils/ordersStorage';
 
@@ -87,6 +88,7 @@ export default function CheckoutPage() {
       grandTotal,
     });
     dispatch(clearCart());
+    dispatch(addToast({ message: `Order ${order.id} placed!`, type: 'success' }));
     navigate('/order-success', { state: { order }, replace: true });
   };
 

@@ -9,6 +9,7 @@ import OrdersPage from '../pages/OrdersPage';
 import OrderSuccessPage from '../pages/OrderSuccessPage';
 import ProductDetailPage from '../pages/ProductDetailPage';
 import SignupPage from '../pages/SignupPage';
+import WishlistPage from '../pages/WishlistPage';
 import ProtectedRoute from './ProtectedRoute';
 
 export default function AppRoutes() {
@@ -30,6 +31,7 @@ export default function AppRoutes() {
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/order-success" element={<OrderSuccessPage />} />
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

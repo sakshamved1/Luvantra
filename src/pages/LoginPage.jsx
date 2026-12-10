@@ -8,6 +8,7 @@ import {
   loginUser,
   loginWithGoogle,
 } from '../features/auth/authSlice';
+import { addToast } from '../features/toast/toastSlice';
 
 export default function LoginPage() {
   const dispatch = useDispatch();
@@ -23,9 +24,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (isAuthenticated) {
+      dispatch(addToast({ message: 'Welcome back!', type: 'success' }));
       navigate(redirectTo, { replace: true });
     }
-  }, [isAuthenticated, navigate, redirectTo]);
+  }, [dispatch, isAuthenticated, navigate, redirectTo]);
 
   useEffect(() => () => dispatch(clearAuthError()), [dispatch]);
 
