@@ -4,11 +4,8 @@ A clean, responsive e-commerce storefront built with React, Vite, Redux Toolkit,
 
 ## Live Demo
 
-- **Deployed URL:** _Add your Vercel URL here once deployed_
+- **Deployed URL:** https://luvantra.vercel.app/
 
-## Screenshots
-
-_Add screenshots of the Home grid, Product Detail page, Cart, Checkout, and Login/Signup screens here._
 
 ## What It Does
 
@@ -86,11 +83,3 @@ src/
 - `npm run build` — Build production bundle (`dist/`)
 - `npm run preview` — Preview the production build locally
 - `npm run lint` — Run `oxlint`
-
-## Deploying to Vercel
-
-1. Push the project to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/) using the **Vite** preset.
-3. Add all `VITE_*` variables from `.env.example` under **Project Settings → Environment Variables**.
-4. Deploy. `vercel.json` includes an SPA rewrite so refreshing routes like `/product/5` won't 404.
-5. In **Firebase Console → Authentication → Settings → Authorized domains**, add your `*.vercel.app` domain.
