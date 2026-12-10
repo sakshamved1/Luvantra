@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { setSearchQuery } from '../../features/filters/filtersSlice';
 import { fetchCategories } from '../../features/products/productsSlice';
 import { useDebounce } from '../../hooks/useDebounce';
 import MobileMenu from './MobileMenu';
@@ -14,8 +15,8 @@ export default function Navbar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
-  const debouncedSearch = useDebounce(searchInput, 400);
+  const searchQuery = useSelector((state) => state.filters.searchQuery);
+  const debouncedSearch = useDebounce(searchQuery, 400);
 
   const { categories, categoriesLoading } = useSelector((state) => state.products);
   const activeCategory = searchParams.get('category') || 'all';
@@ -26,10 +27,6 @@ export default function Navbar() {
       dispatch(fetchCategories());
     }
   }, [dispatch, categories.length, categoriesLoading]);
-
-  useEffect(() => {
-    setSearchInput(searchParams.get('q') || '');
-  }, [searchParams]);
 
   useEffect(() => {
     const currentQ = searchParams.get('q') || '';
@@ -52,6 +49,7 @@ export default function Navbar() {
       next.set('category', slug);
     }
     next.delete('q');
+    dispatch(setSearchQuery(''));
     const qs = next.toString();
     navigate(qs ? `/?${qs}` : '/');
     setMenuOpen(false);
@@ -129,8 +127,8 @@ export default function Navbar() {
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
             <input
               type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              value={searchQuery}
+              onChange={(e) => dispatch(setSearchQuery(e.target.value))}
               placeholder="Search..."
               aria-label="Navbar search"
               className="w-44 rounded-md border border-surface-border bg-surface-muted py-1.5 pl-8 pr-3 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:bg-white focus:outline-none"
@@ -165,8 +163,8 @@ export default function Navbar() {
 
       {menuOpen && (
         <MobileMenu
-          searchInput={searchInput}
-          onSearchChange={setSearchInput}
+          searchInput={searchQuery}
+          onSearchChange={(val) => dispatch(setSearchQuery(val))}
           categories={categories}
           activeCategory={activeCategory}
           onSelectCategory={handleCategorySelect}
