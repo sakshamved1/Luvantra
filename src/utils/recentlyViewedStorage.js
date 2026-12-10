@@ -1,4 +1,4 @@
-const RECENT_KEY = 'shopi_recently_viewed';
+const RECENT_KEY = 'Luvantra_recently_viewed';
 const MAX_RECENT = 4;
 
 export function getRecentlyViewed() {

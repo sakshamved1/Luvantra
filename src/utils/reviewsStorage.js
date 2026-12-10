@@ -1,4 +1,4 @@
-const REVIEWS_KEY = 'shopi_reviews';
+const REVIEWS_KEY = 'Luvantra_reviews';
 
 function loadAllReviews() {
   try {

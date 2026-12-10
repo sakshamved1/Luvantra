@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-const WISHLIST_KEY = 'shopi_wishlist';
+const WISHLIST_KEY = 'Luvantra_wishlist';
 
 function loadWishlist() {
   try {

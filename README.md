@@ -1,6 +1,6 @@
-# Shopi
+# Luvantra
 
-A clean, responsive e-commerce storefront built with React, Vite, Redux Toolkit, Tailwind CSS, and Firebase Authentication. Product data comes from the [DummyJSON Products API](https://dummyjson.com/products), and the UI follows the [Shopi reference app](https://fsd-assignment-pi.vercel.app/).
+A clean, responsive e-commerce storefront built with React, Vite, Redux Toolkit, Tailwind CSS, and Firebase Authentication. Product data comes from the [DummyJSON Products API](https://dummyjson.com/products), and the UI follows the [Luvantra reference app](https://fsd-assignment-pi.vercel.app/).
 
 ## Live Demo
 
