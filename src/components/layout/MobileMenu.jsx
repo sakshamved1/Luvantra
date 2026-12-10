@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Search, ShoppingCart } from 'lucide-react';
+import { LogOut, Search, ShoppingCart } from 'lucide-react';
 
 export default function MobileMenu({
   searchInput,
@@ -8,6 +8,8 @@ export default function MobileMenu({
   activeCategory,
   onSelectCategory,
   cartCount,
+  user,
+  onLogout,
   onClose,
 }) {
   return (
@@ -53,11 +55,13 @@ export default function MobileMenu({
       </div>
 
       <div className="mt-4 flex flex-col items-center gap-3 border-t border-surface-border pt-4 text-sm">
+        {user && (
+          <span className="text-xs font-medium text-ink-muted">
+            {user.displayName || user.email}
+          </span>
+        )}
         <Link to="/orders" onClick={onClose} className="text-ink hover:underline">
           My Orders
-        </Link>
-        <Link to="/login" onClick={onClose} className="text-ink hover:underline">
-          Login
         </Link>
         <Link
           to="/cart"
@@ -67,6 +71,23 @@ export default function MobileMenu({
           <ShoppingCart className="h-4 w-4" />
           <span>({cartCount})</span>
         </Link>
+        {user ? (
+          <button
+            type="button"
+            onClick={() => {
+              onLogout();
+              onClose();
+            }}
+            className="inline-flex items-center gap-1.5 text-red-600 hover:underline"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        ) : (
+          <Link to="/login" onClick={onClose} className="text-ink hover:underline">
+            Login
+          </Link>
+        )}
       </div>
     </div>
   );

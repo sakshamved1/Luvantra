@@ -1,6 +1,6 @@
-# Shopi — E-Commerce Storefront (Phase 1)
+# Luvantra — E-Commerce Storefront (Phase 1)
 
-React + Vite e-commerce storefront styled after the Shopi reference UI, backed by Tailwind CSS, React Router, Redux Toolkit, and Axios.
+React + Vite e-commerce storefront styled after the Luvantra reference UI, backed by Tailwind CSS, React Router, Redux Toolkit, and Axios.
 
 ## Tech Stack
 - React + Vite (JavaScript)

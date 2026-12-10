@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
+import { logoutUser } from '../../features/auth/authSlice';
+import { selectCartItemCount } from '../../features/cart/cartSlice';
 import { setSearchQuery } from '../../features/filters/filtersSlice';
 import { fetchCategories } from '../../features/products/productsSlice';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -19,8 +21,9 @@ export default function Navbar() {
   const debouncedSearch = useDebounce(searchQuery, 400);
 
   const { categories, categoriesLoading } = useSelector((state) => state.products);
+  const { user } = useSelector((state) => state.auth);
+  const cartCount = useSelector(selectCartItemCount);
   const activeCategory = searchParams.get('category') || 'all';
-  const cartCount = useSelector((state) => state.cart.totalQuantity);
 
   useEffect(() => {
     if (categories.length === 0 && !categoriesLoading) {
@@ -43,11 +46,8 @@ export default function Navbar() {
 
   const handleCategorySelect = (slug) => {
     const next = new URLSearchParams(location.pathname === '/' ? searchParams : '');
-    if (!slug || slug === 'all') {
-      next.delete('category');
-    } else {
-      next.set('category', slug);
-    }
+    if (!slug || slug === 'all') next.delete('category');
+    else next.set('category', slug);
     next.delete('q');
     dispatch(setSearchQuery(''));
     const qs = next.toString();
@@ -64,7 +64,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-5">
           <Link to="/" className="text-xl font-bold tracking-tight text-ink">
-            Shopi
+            Luvantra
           </Link>
           <nav className="hidden items-center gap-4 lg:flex" aria-label="Categories">
             <button
@@ -137,14 +137,44 @@ export default function Navbar() {
           <NavLink to="/orders" className="text-sm text-ink-muted hover:text-ink">
             My Orders
           </NavLink>
+          {user ? (
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName}
+                    className="h-6 w-6 rounded-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-ink-muted" />
+                )}
+                <span className="max-w-[110px] truncate">{user.displayName}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => dispatch(logoutUser())}
+                aria-label="Logout"
+                title="Logout"
+                className="rounded-md border border-surface-border p-1.5 text-ink-muted hover:bg-surface-muted hover:text-red-600"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <NavLink
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-md border border-surface-border px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted"
+            >
+              <User className="h-4 w-4" />
+              Login
+            </NavLink>
+          )}
           <NavLink
-            to="/login"
-            className="inline-flex items-center gap-1.5 rounded-md border border-surface-border px-3 py-1.5 text-sm font-medium text-ink hover:bg-surface-muted"
+            to="/cart"
+            aria-label="Shopping cart"
+            className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-primary"
           >
-            <User className="h-4 w-4" />
-            Login
-          </NavLink>
-          <NavLink to="/cart" aria-label="Shopping cart" className="inline-flex items-center gap-1 text-sm font-medium text-ink hover:text-primary">
             <ShoppingCart className="h-4 w-4" />
             <span>({cartCount})</span>
           </NavLink>
@@ -169,6 +199,8 @@ export default function Navbar() {
           activeCategory={activeCategory}
           onSelectCategory={handleCategorySelect}
           cartCount={cartCount}
+          user={user}
+          onLogout={() => dispatch(logoutUser())}
           onClose={() => setMenuOpen(false)}
         />
       )}

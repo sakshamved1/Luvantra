@@ -13,6 +13,7 @@ import {
   clearSelectedProduct,
   fetchProductById,
 } from '../features/products/productsSlice';
+import { addToCart } from '../features/cart/cartSlice';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function ProductDetailPage() {
@@ -41,6 +42,8 @@ export default function ProductDetailPage() {
   }, [dispatch, id]);
 
   const handleAddToCart = () => {
+    if (!product) return;
+    dispatch(addToCart({ product, quantity }));
     setAddedFeedback(true);
     setTimeout(() => setAddedFeedback(false), 1500);
   };

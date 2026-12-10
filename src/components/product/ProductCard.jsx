@@ -1,10 +1,15 @@
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
+import { addToCart } from '../../features/cart/cartSlice';
 import Badge from '../ui/Badge';
 import RatingStars from '../ui/RatingStars';
 import { formatCurrency } from '../../utils/formatCurrency';
 
 export default function ProductCard({ product }) {
+  const dispatch = useDispatch();
+  const [added, setAdded] = useState(false);
   const {
     id,
     title,
@@ -17,8 +22,12 @@ export default function ProductCard({ product }) {
   } = product;
 
   const handleQuickAdd = (e) => {
+    // Prevent card <Link> navigation when clicking the quick-add button
     e.preventDefault();
     e.stopPropagation();
+    dispatch(addToCart({ product, quantity: 1 }));
+    setAdded(true);
+    setTimeout(() => setAdded(false), 900);
   };
 
   const hasDiscount = Number(discountPercentage) >= 1;
@@ -44,9 +53,13 @@ export default function ProductCard({ product }) {
           type="button"
           onClick={handleQuickAdd}
           aria-label={`Add ${title} to cart`}
-          className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full border border-gray-100 bg-white text-ink shadow-sm transition-colors hover:bg-surface-muted"
+          className={`absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full border shadow-sm transition-colors ${
+            added
+              ? 'border-emerald-500 bg-emerald-500 text-white'
+              : 'border-gray-100 bg-white text-ink hover:bg-surface-muted'
+          }`}
         >
-          <Plus className="h-4 w-4" />
+          {added ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
         </button>
         {category && (
           <div className="absolute bottom-1.5 left-1.5">
